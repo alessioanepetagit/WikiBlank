@@ -11,6 +11,11 @@ WikiBlank è un gioco web basato sulle voci di Wikipedia e ispirato all'impiccat
 └── README.md
 ```
 
+## Demo Online
+Oltre all'avvio in locale descritto più sotto, l'applicazione è distribuita anche su un'istanza AWS EC2, raggiungibile da qualsiasi dispositivo collegato a Internet:
+
+**<http://13.50.144.124>**
+
 ## Requisiti e mappatura sul codice
 
 | Requisito | Dove sta nel progetto |
