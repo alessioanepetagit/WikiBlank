@@ -67,10 +67,10 @@ export class PlayPage implements OnInit {
   }
 
   startGame(): void {
-    this.starting.set(true);
-    this.api.startGame().subscribe({
-      next: (game) => this.router.navigate(['/games', game.id]),
-      error: (err) => {
+    this.starting.set(true); //stiamo avviando la partita
+    this.api.startGame().subscribe({ // in api.service.ts richiama il servizio che comnunica con il backend e subsribe per ricevere la risposta
+      next: (game) => this.router.navigate(['/games', game.id]), //se la partita è avviata correttamente, naviga alla pagina della nuova partita
+      error: (err) => { //se c'è un errore nell'avvio della partita, mostra un messaggio di errore
         this.starting.set(false);
         this.notifications.error(errorMessage(err, 'Impossibile avviare la partita.'));
       },

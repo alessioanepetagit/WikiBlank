@@ -8,6 +8,8 @@ interface Fixtures {
   authedPage: Page;
 }
 
+// estende le fixture di Playwright con le nostre fixture personalizzate
+// la fixture authedPage dipende dalla fixture player, quindi viene creata dopo che player è stato creato
 export const test = base.extend<Fixtures>({
   player: async ({ request }, use) => {
     await use(await createPlayer(request));

@@ -8,7 +8,7 @@ if (config.dbStorage !== ':memory:') {
 }
 
 export const sequelize = new Sequelize({
-  dialect: 'sqlite',
-  storage: config.dbStorage,
+  dialect: 'sqlite', //utilizza il database SQLite
+  storage: config.dbStorage, //percorso del file di database SQLite
   logging: false,
 });

@@ -27,7 +27,10 @@ export class ApiService {
     return this.http.post<LoginResult>(`${API_URL}/login`, { username, password });
   }
 
-  startGame(): Observable<Game> {
+  //questa funzione invia una richiesta con metodo HTTP:POST , endpoint /games
+  //Corpo della richiesta {} (vuoto). Attende in risposta un oggetto di tipo Game restituito come Observable
+  //Inoltre authInterceptor aggiunge automaticamente il token jwt nell'header authorization
+  startGame(): Observable<Game> { 
     return this.http.post<Game>(`${API_URL}/games`, {});
   }
 

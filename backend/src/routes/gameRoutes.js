@@ -13,7 +13,8 @@ import {
 export const gameRouter = Router();
 
 gameRouter.get('/games', optionalAuthentication, listGames);
-gameRouter.post('/games', enforceAuthentication, gameCreationLimiter, startGame);
+//enforceAuthentication è middleware che verifica che utente sia autenticato, gamecreeationlimiter limita le richieste, startGame viene eseguita
+gameRouter.post('/games', enforceAuthentication, gameCreationLimiter, startGame); 
 gameRouter.get('/games/:id', optionalAuthentication, getGame);
 gameRouter.post('/games/:id/word-guesses', enforceAuthentication, guessWord);
 gameRouter.post('/games/:id/title-guesses', enforceAuthentication, guessTitle);

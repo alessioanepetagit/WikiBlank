@@ -71,7 +71,7 @@ test.describe('REST API - partite', () => {
     expect(body.game.attempts).toBe(1);
   });
 
-  test('ripetere una parola risponde 409 e non conta come nuovo tentativo', async ({ request }) => {
+  test('ripetere una parola, anche in maiuscolo/minuscolo  risponde 409 e non conta come nuovo tentativo', async ({ request }) => {
     const player = await createPlayer(request);
     const game = await startGameViaApi(request, player);
     const url = `${API}/games/${game.id}/word-guesses`;
@@ -147,7 +147,7 @@ test.describe('REST API - autorizzazioni sulle partite', () => {
     const game = await startGameViaApi(request, owner);
     const url = `${API}/games/${game.id}`;
 
-    expect((await request.get(url)).status()).toBe(401);
+    expect((await request.get(url)).status()).toBe(401); //qui si richiede la partita senza token, quindi 401
     expect((await request.get(url, { headers: bearer(other.token) })).status()).toBe(403);
     expect((await request.get(url, { headers: bearer(owner.token) })).status()).toBe(200);
   });

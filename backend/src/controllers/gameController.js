@@ -51,12 +51,12 @@ async function findOwnActiveGame(req) {
 export async function startGame(req, res) {
   let article;
   try {
-    article = await fetchRandomArticle();
+    article = await fetchRandomArticle(); //recupera un articolo casuale da Wikipedia
   } catch (err) {
     console.error('Errore nel recupero dell\'articolo:', err.message);
     throw new HttpError(502, 'Impossibile recuperare un articolo, riprova tra poco');
   }
-  const game = await Game.create({
+  const game = await Game.create({ //crea una nuova partita nel database
     userId: req.user.id,
     pageId: article.pageId,
     title: article.title,
@@ -65,6 +65,8 @@ export async function startGame(req, res) {
     status: 'in-progress',
     startedAt: new Date(),
   });
+  //restituisce una risposta http 201 (created) con i dati della partita in formato json 
+  // e l'header location impostato sull'url della nuova partita
   res.status(201).location(`/games/${game.id}`).json(toGameView(game, req.user.username));
 }
 
