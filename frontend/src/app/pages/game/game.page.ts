@@ -5,7 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { GameBoardComponent } from '../../components/game-board/game-board.component';
 import { errorMessage } from '../../http-error';
 import { notBlank } from '../../validators';
-import { Game } from '../../models';
+import { BLANK_LETTER_PX, Game } from '../../models';
 import { DurationPipe } from '../../pipes/duration.pipe';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
@@ -65,7 +65,7 @@ import { AuthService } from '../../services/auth.service';
         } @else {
           <p class="title-hint" data-testid="title-hint" aria-label="Lunghezza delle parole del titolo">
             @for (length of g.titleWordLengths ?? []; track $index) {
-              <span class="word blank" [style.width.ch]="length"></span>
+              <span class="word blank" [style.width.px]="length * blankLetterPx"></span>
             }
           </p>
         }
@@ -151,6 +151,7 @@ export class GamePage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly blankLetterPx = BLANK_LETTER_PX;
   protected readonly game = signal<Game | null>(null);
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);

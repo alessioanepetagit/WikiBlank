@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { TextSegment } from '../../models';
+import { BLANK_LETTER_PX, TextSegment } from '../../models';
 
 // mostra il testo di una partita: le parole rivelate in chiaro, le altre come segnaposto
 // della stessa lunghezza. Il componente non conosce (e non può mostrare) le parole nascoste
@@ -15,7 +15,7 @@ import { TextSegment } from '../../models';
         } @else {
           <span
             class="word blank"
-            [style.width.ch]="segment.length"
+            [style.width.px]="segment.length! * blankLetterPx"
             role="img"
             [attr.aria-label]="'parola nascosta di ' + segment.length + ' lettere'"
           ></span>
@@ -26,4 +26,5 @@ import { TextSegment } from '../../models';
 })
 export class GameBoardComponent {
   readonly segments = input.required<TextSegment[]>();
+  readonly blankLetterPx = BLANK_LETTER_PX;
 }

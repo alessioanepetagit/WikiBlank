@@ -173,6 +173,7 @@ test.describe('REST API - autorizzazioni sulle partite', () => {
   test('una partita conclusa è pubblica e mostra il testo parzialmente scoperto', async ({ request }) => {
     const player = await createPlayer(request);
     const game = await startGameViaApi(request, player);
+    //la parola vesuvio ha 3 occorrenze
     await request.post(`${API}/games/${game.id}/word-guesses`, { headers: bearer(player.token), data: { word: 'vesuvio' } });
     await request.post(`${API}/games/${game.id}/abandon`, { headers: bearer(player.token) });
 
@@ -180,7 +181,7 @@ test.describe('REST API - autorizzazioni sulle partite', () => {
     expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body).toMatchObject({ status: 'abandoned', title: FIXED_TITLE, attempts: 1 });
-    expect(body.text.filter((s: { revealed?: boolean }) => s.revealed)).toHaveLength(3);
+    expect(body.text.filter((s: { revealed?: boolean }) => s.revealed)).toHaveLength(3); 
   });
 
   test('una partita inesistente o con id non valido risponde 404', async ({ request }) => {

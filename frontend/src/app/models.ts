@@ -1,5 +1,10 @@
 export type GameStatus = 'in-progress' | 'won' | 'abandoned';
 
+// larghezza in px di una lettera nascosta: deve corrispondere al passo del
+// repeating-linear-gradient di .word.blank in styles.css (in px fissi, non ch,
+// per evitare arrotondamenti del browser che tagliano l'ultima lettera)
+export const BLANK_LETTER_PX = 8;
+
 // segmento del testo di una partita: separatore, parola rivelata o parola nascosta (solo lunghezza)
 export interface TextSegment {
   type: 'text' | 'word';
