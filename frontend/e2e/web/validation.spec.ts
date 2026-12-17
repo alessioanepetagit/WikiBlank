@@ -11,14 +11,14 @@ async function startGame(page: Page) {
 
 test.describe('Input vuoti', () => {
   test('il login con campi vuoti mostra gli errori e non invia nulla al server', async ({ page }) => {
-    const calls = trackApiCalls(page);
+    const calls = trackApiCalls(page); //inizio a registrare le chiamate fatte al backend, da controllare alla fine del test
     await page.goto('/login');
     await page.getByRole('button', { name: 'Accedi' }).click();
 
     await expect(page.getByText('Inserisci il tuo username.')).toBeVisible();
     await expect(page.getByText('Inserisci la tua password.')).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
-    expect(calls).toEqual([]);
+    expect(calls).toEqual([]); //inviato nulla al backend 
   });
 
   test('un username composto solo da spazi è considerato vuoto', async ({ page }) => {
@@ -55,13 +55,13 @@ test.describe('Input vuoti', () => {
     await expect(page.getByText('Inserisci una sola parola')).toBeVisible();
 
     await page.getByLabel('Proponi una parola').fill('    ');
-    await page.getByRole('button', { name: 'Prova parola' }).click();
+    await page.getByRole('button', { name: 'Prova parola' }).click(); //2 parole inserite : errore
     await expect(page.getByText('Inserisci una sola parola')).toBeVisible();
 
     await page.getByRole('button', { name: 'Prova titolo' }).click();
     await expect(page.getByText('Inserisci il titolo che pensi sia corretto')).toBeVisible();
 
-    await page.getByLabel('Indovina il titolo').fill('     ');
+    await page.getByLabel('Indovina il titolo').fill('     '); //inseriso titolo vuoto
     await page.getByRole('button', { name: 'Prova titolo' }).click();
     await expect(page.getByText('Inserisci il titolo che pensi sia corretto')).toBeVisible();
 
@@ -79,17 +79,16 @@ test.describe('Input vuoti', () => {
 
 test.describe('Attacchi XSS', () => {
   test('script e markup nei campi di login vengono trattati come semplice testo', async ({ page }) => {
-    const dialogs = trackDialogs(page);
+    const dialogs = trackDialogs(page); //se uno script venisse eseguito aprirebbe un alert, qui lo registro
     for (const payload of XSS_PAYLOADS) {
       await page.goto('/login');
       await page.getByLabel('Username').fill(payload);
       await page.getByLabel('Password').fill(payload);
       await page.getByRole('button', { name: 'Accedi' }).click();
-      await expect(page.getByRole('alert')).toContainText('Credenziali non valide');
-      // Il payload non deve essere stato riflesso nella pagina come HTML
-      await expect(page.locator('main script, main img[src="x"], main svg[onload]')).toHaveCount(0);
+      await expect(page.getByRole('alert')).toContainText('Credenziali non valide'); 
+      await expect(page.locator('main script, main img[src="x"], main svg[onload]')).toHaveCount(0); //se Angular non avesse fatto escaping, questi tag sarebbero stati creati davvero nel DOM
     }
-    expect(dialogs).toEqual([]);
+    expect(dialogs).toEqual([]); //conferma finale: nessun alert è mai scattato, nessuno script è stato eseguito
   });
 
   test('script nello username di registrazione: bloccato dalla validazione, nessuna esecuzione', async ({ page }) => {
@@ -103,7 +102,7 @@ test.describe('Attacchi XSS', () => {
       await page.getByRole('button', { name: 'Crea account' }).click();
       await expect(page.getByText('Da 3 a 20 caratteri')).toBeVisible();
     }
-    expect(calls).toEqual([]);
+    expect(calls).toEqual([]); //nessuna richiesta al backend di registrazione utente inviata
     expect(dialogs).toEqual([]);
   });
 
@@ -119,13 +118,14 @@ test.describe('Attacchi XSS', () => {
       await page.getByRole('button', { name: 'Prova parola' }).click();
       await expect(page.getByText('Inserisci una sola parola')).toBeVisible();
 
-      // Titolo: il server lo valuta come titolo errato e non lo conserva né lo mostra
+      // Titolo: il server lo valuta come titolo errato , non lo conserva ma aumenta tentativi titoli (title-attempts)
       await page.getByLabel('Indovina il titolo').fill(payload);
       await page.getByRole('button', { name: 'Prova titolo' }).click();
       await expect(page.getByTestId('feedback')).toContainText('Titolo errato');
     }
 
-    await expect(page.getByTestId('game-attempts')).toHaveText(String(XSS_PAYLOADS.length));
+    // Titolo: il server lo valuta come titolo errato , non lo conserva ma aumenta tentativi titoli (title-attempts)
+    await expect(page.getByTestId('game-attempts')).toHaveText(String(XSS_PAYLOADS.length)); 
     await expect(page.getByTestId('game-status')).toHaveText('In corso');
     await expect(page.locator('main script, main img[src="x"], main svg[onload]')).toHaveCount(0);
     await expect(page.getByTestId('guessed-words')).toHaveCount(0);

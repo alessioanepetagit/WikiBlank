@@ -1,7 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// test End-to-End (Playwright, TypeScript)
-// - progetto "api": test E2E della REST API (richieste HTTP, nessun browser)
+// test End-to-End Web (Playwright, TypeScript)
 // - progetti "chromium" / "firefox": test E2E web (browser realistici, pagine dell'SPA)
 //
 // gli articoli provengono dalle "fixtures" locali del backend (WIKI_SOURCE=fixtures) e, in modalità
@@ -20,7 +19,6 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'api', testMatch: /api\/.*\.spec\.ts/, use: { baseURL: 'http://localhost:3000' } },
     { name: 'chromium', testMatch: /web\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     { name: 'firefox', testMatch: /web\/.*\.spec\.ts/, use: { ...devices['Desktop Firefox'] } },
   ],

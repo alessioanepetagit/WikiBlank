@@ -10,8 +10,8 @@ export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
 
   if (auth.isUserAuthenticated()) {
-    return true;
+    return true; //utente loggato: via libera alla pagina
   }
   notifications.info('Accedi per usare questa funzione.');
-  return router.parseUrl('/login');
+  return router.parseUrl('/login'); //utente non loggato: lo reindirizzo al login invece di bloccare e basta
 };

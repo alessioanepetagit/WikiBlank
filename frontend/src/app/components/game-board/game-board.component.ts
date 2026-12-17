@@ -6,13 +6,13 @@ import { BLANK_LETTER_PX, TextSegment } from '../../models';
 @Component({
   selector: 'app-game-board',
   template: `
-    <p class="board" data-testid="game-text">
-      @for (segment of segments(); track $index) {
-        @if (segment.type === 'text') {
+    <p class="board" data-testid="game-text">  
+      @for (segment of segments(); track $index) {   <!-- scorro tutti i segmenti di testo, uno per uno -->
+        @if (segment.type === 'text') {         <!-- separatore (spazi, punteggiatura): lo mostro sempre così com'è -->
           <span>{{ segment.text }}</span>
-        } @else if (segment.revealed) {
+        } @else if (segment.revealed) {      <!-- parola già indovinata: la mostro evidenziata, col testo vero -->
           <mark class="word revealed">{{ segment.text }}</mark>
-        } @else {
+        } @else {     <!-- parola non ancora indovinata: span vuoto, largo quanto le sue lettere -->
           <span
             class="word blank"
             [style.width.px]="segment.length! * blankLetterPx"
@@ -25,6 +25,6 @@ import { BLANK_LETTER_PX, TextSegment } from '../../models';
   `,
 })
 export class GameBoardComponent {
-  readonly segments = input.required<TextSegment[]>();
-  readonly blankLetterPx = BLANK_LETTER_PX;
+  readonly segments = input.required<TextSegment[]>();  //il genitore deve passarmi i segmenti, obbligatorio
+  readonly blankLetterPx = BLANK_LETTER_PX; //costante condivisa: px per ogni lettera nascosta
 }

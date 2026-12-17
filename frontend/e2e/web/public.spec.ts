@@ -10,8 +10,8 @@ test.describe('Contenuti pubblici', () => {
     await page.goto('/games');
     await page.getByLabel('Giocatore').fill(player.username);
     await page.getByRole('button', { name: 'Filtra' }).click();
-
-    const row = page.getByTestId('games-table').getByRole('row').filter({ hasText: player.username });
+    //ora controllo che la riga della tabella contenga il nome del giocatore e il titolo della partita vinta
+    const row = page.getByTestId('games-table').getByRole('row').filter({ hasText: player.username }); 
     await expect(row).toHaveCount(1);
     await expect(row).toContainText(FIXED_TITLE);
     await expect(row).toContainText('Vinta');
@@ -24,11 +24,10 @@ test.describe('Contenuti pubblici', () => {
     await page.goto('/games');
     await page.getByLabel('Giocatore').fill(player.username);
     await page.getByRole('button', { name: 'Filtra' }).click();
-    // Il link va cercato nella riga del giocatore: finché la lista filtrata non arriva, la pagina può
-    // ancora mostrare quella non filtrata, con molti link "Vesuvio" (altrimenti il locator è ambiguo).
+    // Il link  per riaccedere alla partita conclusa va cercato nella riga del giocatore
     await page.getByRole('row').filter({ hasText: player.username }).getByRole('link', { name: FIXED_TITLE }).click();
 
-    await expect(page).toHaveURL(/\/games\/\d+$/);
+    await expect(page).toHaveURL(/\/games\/\d+$/); //d è id partita
     await expect(page.getByTestId('game-title')).toHaveText(FIXED_TITLE);
     await expect(page.getByTestId('game-player')).toHaveText(player.username);
     await expect(page.getByTestId('game-status')).toHaveText('Vinta');
@@ -37,11 +36,11 @@ test.describe('Contenuti pubblici', () => {
     await expect(page.getByTestId('game-text')).toBeVisible();
   });
 
-  test('il filtro per esito mostra solo le partite abbandonate', async ({ page, request }) => {
+  test('il filtro per esito:abbandonate mostra solo le partite abbandonate', async ({ page, request }) => {
     const player = await createPlayer(request);
-    await winGameViaApi(request, player);
-    const lost = await startGameViaApi(request, player);
-    await request.post(`http://localhost:3000/games/${lost.id}/abandon`, {
+    await winGameViaApi(request, player); //creo una partita vinta
+    const lost = await startGameViaApi(request, player); //creo una nuova partita
+    await request.post(`http://localhost:3000/games/${lost.id}/abandon`, { //richiesta abbandono partita
       headers: { Authorization: `Bearer ${player.token}` },
     });
 
@@ -50,7 +49,7 @@ test.describe('Contenuti pubblici', () => {
     await page.getByLabel('Esito').selectOption('abandoned');
     await page.getByRole('button', { name: 'Filtra' }).click();
 
-    const rows = page.getByTestId('games-table').locator('tbody tr');
+    const rows = page.getByTestId('games-table').locator('tbody tr'); //seleziono tutte le righe della tabella
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('Abbandonata');
   });
@@ -61,7 +60,8 @@ test.describe('Contenuti pubblici', () => {
 
     await page.goto(`/games/${game.id}`);
     await expect(page.getByTestId('load-error')).toContainText('accedi');
-    await expect(page.getByTestId('game-text')).toHaveCount(0);
+    await expect(page.getByTestId('game-text')).toHaveCount(0); //controlliamo che angular non ha istanziato il componente 
+    //<app-game-board> che internamente contiene <p class="board" data-testid="game-text"> //
   });
 
   test('la classifica mostra chi ha vinto almeno una partita', async ({ page, request }) => {
@@ -71,7 +71,7 @@ test.describe('Contenuti pubblici', () => {
     await page.goto('/rankings');
     const row = page.getByTestId('rankings-table').getByRole('row').filter({ hasText: player.username });
     await expect(row).toHaveCount(1);
-    await expect(row).toContainText('1');
+    await expect(row).toContainText('1'); //1 partita vinta
 
     await page.getByLabel('Ordina per').selectOption('won-games');
     await expect(page.getByTestId('rankings-table').getByRole('row').filter({ hasText: player.username })).toHaveCount(1);
@@ -106,8 +106,9 @@ test.describe('Layout responsive', () => {
     await expect(navbar.getByRole('link', { name: 'Classifica' })).toBeVisible();
     await navbar.getByRole('link', { name: 'Classifica' }).click();
     await expect(page).toHaveURL(/\/rankings$/);
-    await expect(navbar.getByRole('link', { name: 'Classifica' })).toBeHidden();
+    await expect(navbar.getByRole('link', { name: 'Classifica' })).toBeHidden(); //dobbiamo cliccare di nuovo su hamburger button
   });
+
 
   test('su mobile la pagina non scorre in orizzontale', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -115,9 +116,9 @@ test.describe('Layout responsive', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });
-});
 
 authTest('l\'area di gioco senza partite mostra un messaggio di stato vuoto', async ({ authedPage }) => {
   await authedPage.goto('/play');
   await expect(authedPage.getByTestId('empty-in-progress')).toBeVisible();
+});
 });

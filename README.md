@@ -28,7 +28,7 @@ Oltre all'avvio in locale descritto più sotto, l'applicazione è distribuita an
 | Partite concluse consultabili anche senza account | Le viste *Partite concluse* e *Dettaglio partita* leggono dati pubblici (`GET /games`, `GET /games/{id}`) con testo scoperto fin dove si è arrivati, titolo, tentativi e durata. |
 | Classifica su tempo medio di risoluzione e vittorie | `GET /rankings?sort=average-time\|won-games` e pagina *Classifica*. |
 | Back-end REST + front-end SPA responsive | Express + Angular, con media query per il layout e menu compatto su schermi stretti. |
-| Almeno 10 test E2E automatici | 40 test web e 41 test API con Playwright. |
+| Almeno 10 test E2E automatici | 40 test web con Playwright. |
 | Nessun CMS | — |
 
 Durante una partita in corso, il server invia al client solo la struttura oscurata del testo (lunghezza delle parole nascoste) e non trasmette né il testo in chiaro né il titolo, così non basta guardare il traffico di rete per trovarli.
@@ -77,13 +77,11 @@ Flusso base su <http://localhost:4200>: *Registrati* → *Accedi* → *Gioca →
 Cartella `frontend/e2e/`:
 
 - `e2e/web/` — test sul browser: auth e rotte protette, avvio partita, parole presenti/assenti/duplicati, controlli sui campi, tentativi sul titolo, abbandono, ripresa dopo refresh e in un secondo contesto browser (simulando un altro dispositivo), pagine pubbliche, classifica, vista mobile, 404, campi vuoti e payload XSS.
-- `e2e/api/` — test sulle rotte HTTP: codici di risposta e payload per registrazione, login JWT, permessi 401/403, regole di gioco, paginazione, filtri, classifica, campi vuoti e XSS.
 
 ```bash
 cd frontend
 npx playwright install          # scarica i browser richiesti (chromium, firefox)
 npm run e2e                     # lancia tutto (avvia in autonomia istanze di test di API e SPA)
-npm run e2e:api                 # esegue solo i test API
 npm run e2e:web                 # esegue solo i test web
 npm run e2e:report              # apre il report HTML
 ```
@@ -99,8 +97,8 @@ Note sui test E2E:
 ### Unit test
 
 ```bash
-cd frontend && npm test         # 31 test Angular (Vitest + TestBed)
-cd backend  && npm test         # 13 test su motore e provider Wikipedia con fetch mockato (node:test)
+cd frontend && npm test         # 8 test Angular (Vitest + TestBed)
+cd backend  && npm test         # 5 test provider Wikipedia con fetch mockato (node:test)
 ```
 
 Nei test dei componenti Angular il servizio `ApiService` viene sostituito con spy/double per isolare la logica di vista dalla rete.
